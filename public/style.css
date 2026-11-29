@@ -21,6 +21,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .note{border-left:2px solid #e0a040;padding-left:8px}
 .status{min-height:22px;color:var(--mut);margin-bottom:10px}
 .status.err{color:var(--up)}
+.mkt-warn{background:#fdf0dd;color:#a35a00;border:1px solid #e0a040;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-weight:600}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}

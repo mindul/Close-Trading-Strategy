@@ -38,6 +38,23 @@ async function candles(code, mkt = 'J') {
   return c;
 }
 
+// 코스피200 지수가 20일 이동평균선 아래인지 (10분 메모리 캐시). 실패해도 추천은 계속되도록 null 반환
+let k200Memo = { at: 0, v: null };
+async function kospi200Trend() {
+  if (Date.now() - k200Memo.at < 10 * 60e3) return k200Memo.v;
+  let v = null;
+  try {
+    const rows = await kis.indexDaily('2001');
+    if (rows.length >= 20) {
+      const last = rows.at(-1);
+      const ma20 = rows.slice(-20).reduce((s, r) => s + r.c, 0) / 20;
+      v = { asOf: last.d, close: last.c, ma20, below: last.c < ma20, pct: (last.c / ma20 - 1) * 100 };
+    }
+  } catch {}
+  k200Memo = { at: Date.now(), v };
+  return v;
+}
+
 // ── 넥스트레이드(NXT) 종목 풀 ─────────────────────────────────────────
 // 공식 전체 목록 API가 없어, NX 순위(코스피/코스닥 × 거래대금/거래량)를 합쳐 풀을 만든다.
 // 목록에 없는 종목은 /api/nxt/check 로 코드 검증 후 직접 추가한다.
@@ -181,7 +198,7 @@ async function handleApi(url, body, signal) {
           flowExcluded = before - picks.length;
         }
       }
-      return { source, errors, universeSize: out.length, asOf, picks, flowExcluded };
+      return { source, errors, universeSize: out.length, asOf, picks, flowExcluded, kospi200: await kospi200Trend() };
     }
     return { source, errors, universeSize: out.length, ...backtest(body.strategy, params, out, body.opt || {}) };
   }
