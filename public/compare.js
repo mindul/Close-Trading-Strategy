@@ -4,7 +4,7 @@ const f = (n, d = 2) => (n == null ? '-' : Number(n).toLocaleString('ko-KR', { m
 const cls = (n) => (n > 0 ? 'up' : n < 0 ? 'dn' : '');
 const date = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const COLOR = { krx: '#4f8cff', nxt: '#ffb35c' };
+const COLOR = { krx: '#2563c4', nxt: '#d9822b' };
 let meta, codes = [];
 
 const naver = (code, name) =>
@@ -22,29 +22,20 @@ function renderParams() {
     .join('');
 }
 
-function curveSvg(krx, nxt) {
+function curveBlock() {
+  return `<h3>누적 수익률 비교</h3><div id="curve" class="chart"></div>
+  <div class="legend"><span><i style="background:${COLOR.krx}"></i>KRX (15:30 종가 → 09:00 시가)</span><span><i style="background:${COLOR.nxt}"></i>NXT (20:00 종가 → 08:00 시가)</span></div>`;
+}
+
+function drawCurve(krx, nxt) {
   const dates = [...new Set([...krx, ...nxt].map((c) => c.d))].sort();
-  if (dates.length < 2) return '';
+  if (dates.length < 2) return;
   const series = (curve) => {
     const m = new Map(curve.map((c) => [c.d, (c.e - 1) * 100]));
     let last = 0;
     return dates.map((d) => (last = m.has(d) ? m.get(d) : last)); // 신호 없는 날은 직전 값 유지(현금)
   };
-  const a = series(krx), b = series(nxt);
-  const W = 900, H = 260, P = 30;
-  const all = [0, ...a, ...b];
-  const lo = Math.min(...all), hi = Math.max(...all);
-  const x = (i) => P + (i / (dates.length - 1)) * (W - 2 * P);
-  const y = (v) => H - P - ((v - lo) / (hi - lo || 1)) * (H - 2 * P);
-  const line = (arr, c) => `<polyline points="${arr.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <line x1="${P}" x2="${W - P}" y1="${y(0)}" y2="${y(0)}" stroke="#444" stroke-dasharray="4"/>
-    ${line(a, COLOR.krx)}${line(b, COLOR.nxt)}
-    <text x="${P}" y="14" fill="#a3abbd" font-size="11">누적수익률(%) · ${date(dates[0])} ~ ${date(dates.at(-1))}</text>
-    <text x="${W - P}" y="${y(a.at(-1)) - 4}" fill="${COLOR.krx}" font-size="11" text-anchor="end">KRX ${f(a.at(-1), 1)}%</text>
-    <text x="${W - P}" y="${y(b.at(-1)) + 12}" fill="${COLOR.nxt}" font-size="11" text-anchor="end">NXT ${f(b.at(-1), 1)}%</text>
-  </svg>
-  <div class="legend"><span><i style="background:${COLOR.krx}"></i>KRX (15:30 종가 → 09:00 시가)</span><span><i style="background:${COLOR.nxt}"></i>NXT (20:00 종가 → 08:00 시가)</span></div>`;
+  drawChart($('curve'), dates, [{ name: 'KRX', color: COLOR.krx, vals: series(krx) }, { name: 'NXT', color: COLOR.nxt, vals: series(nxt) }], { fmtDate: date });
 }
 
 // 지표별 행: [라벨, 값 추출, 표시 포맷, 높을수록 좋은가]
@@ -119,7 +110,8 @@ async function run() {
     if (j.error) throw new Error(j.error);
     status(`${j.universeSize}종목 · 비교 기간 ${date(j.from)} 이후 신호${j.errors.length ? ` · 조회 실패 ${j.errors.length}건` : ''}`);
     if (!j.krx.stats.trades && !j.nxt.stats.trades) { $('out').innerHTML = '<p>양쪽 모두 신호가 없었습니다. 조건을 완화해 보세요.</p>'; return; }
-    $('out').innerHTML = curveSvg(j.krx.curve, j.nxt.curve) + summaryTable(j.krx, j.nxt) + picksBlock(j.picks) + perStockTable(j.krx, j.nxt);
+    $('out').innerHTML = curveBlock() + summaryTable(j.krx, j.nxt) + picksBlock(j.picks) + perStockTable(j.krx, j.nxt);
+    drawCurve(j.krx.curve, j.nxt.curve);
   } catch (e) {
     if (e.name === 'AbortError') status('중지했습니다.');
     else status(e.message, true);

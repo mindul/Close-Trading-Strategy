@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>종가 매매 연구실</title>
 <link rel="stylesheet" href="style.css">
+<script src="embed.js"></script>
 </head>
 <body data-market="KRX">
 <header>
@@ -17,10 +18,11 @@
 <main>
   <aside>
     <div class="row">
-      <button id="btnRec" class="primary run">후보 추천</button>
-      <button id="btnBt" class="run">백테스트</button>
-      <button id="btnStop" class="stop" disabled>중지</button>
+      <button id="btnRec" class="primary run" title="최신 일봉이 전략 조건을 만족하는 종목을 찾습니다">후보 추천</button>
+      <button id="btnBt" class="run" title="같은 조건을 과거 전체에 적용해 성과를 계산합니다">백테스트</button>
+      <button id="btnStop" class="stop" disabled title="실행 중인 조회를 중단합니다">중지</button>
     </div>
+    <p class="desc help"><b>후보 추천</b> 가장 최근 일봉이 아래 전략 조건을 만족하는 종목을 점수순으로 보여줍니다. 수급 확인은 여기서만 쓸 수 있습니다.<br><b>백테스트</b> 같은 조건을 과거 전체에 적용해 "종가 매수 → 다음날 청산"의 성과를 계산합니다. 청산 방식·비용·일 최대 종목수 설정은 여기서만 적용됩니다.</p>
     <label>전략
       <select id="strategy"></select>
     </label>
@@ -57,6 +59,7 @@
     <div id="out"></div>
   </section>
 </main>
+<script src="chart.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

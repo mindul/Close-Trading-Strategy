@@ -72,19 +72,10 @@ async function recommend() {
   </table></div>`;
 }
 
-function curveSvg(curve) {
-  if (curve.length < 2) return '';
-  const W = 900, H = 240, P = 28;
-  const ys = curve.map((c) => (c.e - 1) * 100);
-  const lo = Math.min(0, ...ys), hi = Math.max(0, ...ys);
-  const x = (i) => P + (i / (curve.length - 1)) * (W - 2 * P);
-  const y = (v) => H - P - ((v - lo) / (hi - lo || 1)) * (H - 2 * P);
-  const pts = ys.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <line x1="${P}" x2="${W - P}" y1="${y(0)}" y2="${y(0)}" stroke="#444" stroke-dasharray="4"/>
-    <polyline points="${pts}" fill="none" stroke="#4f8cff" stroke-width="2" vector-effect="non-scaling-stroke"/>
-    <text x="${P}" y="14" fill="#8b93a5" font-size="11">누적수익률 ${f(ys.at(-1))}% · ${date(curve[0].d)} ~ ${date(curve.at(-1).d)}</text>
-  </svg>`;
+function drawCurve(curve) {
+  const el = $('curve');
+  if (!el || curve.length < 2) return;
+  drawChart(el, curve.map((c) => c.d), [{ name: '누적수익률', color: '#2563c4', vals: curve.map((c) => (c.e - 1) * 100) }], { fmtDate: date });
 }
 
 async function runBacktest() {
@@ -106,12 +97,13 @@ async function runBacktest() {
       ${card('누적 수익률', f(s.totalRet, 1) + '%', cls(s.totalRet))}
       ${card('최대 낙폭', f(s.mdd, 1) + '%', 'dn')}
     </div>
-    ${curveSvg(j.curve)}
+    <h3>누적 수익률 <small class="muted">${date(j.curve[0].d)} ~ ${date(j.curve.at(-1).d)}</small></h3><div id="curve" class="chart"></div>
     <h3>최근 거래 (최대 300건)</h3><div class="tablewrap"><table>
       <tr><th>종목</th><th>진입일</th><th>청산일</th><th>매수가</th><th>청산가</th><th>수익률</th></tr>
       ${j.trades.map((t) => `<tr><td>${naver(t.code, t.name)}</td><td>${date(t.date)}</td><td>${date(t.exitDate)}</td>
         <td>${f(t.entry, 0)}</td><td>${f(t.exit, 0)}</td><td class="${cls(t.ret)}">${f(t.ret)}%</td></tr>`).join('')}
     </table></div>`;
+  drawCurve(j.curve);
 }
 
 (async () => {
