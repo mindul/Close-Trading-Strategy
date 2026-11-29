@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KRX vs NXT 비교</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-market="CMP">
+<header>
+  <h1>종가 매매 연구실</h1>
+  <nav><a href="/">KRX 종가(15:30)</a><a href="/nxt.html">넥스트레이드(20:00)</a><a class="on" href="/compare.html">KRX vs NXT 비교</a></nav>
+  <span id="mode" class="badge"></span>
+  <span class="badge muted">조회 전용 · 주문 기능 없음</span>
+</header>
+
+<main>
+  <aside>
+    <p class="desc">비교 대상 종목은 <a href="/nxt.html">넥스트레이드 페이지</a>에서 고른 선택을 그대로 씁니다.</p>
+    <p id="selInfo" class="desc"></p>
+    <label>전략
+      <select id="strategy"></select>
+    </label>
+    <p id="desc" class="desc"></p>
+    <fieldset><legend>전략 파라미터</legend><div id="params"></div></fieldset>
+    <fieldset><legend>백테스트 설정</legend>
+      <label>청산 방식<select id="exit"></select></label>
+      <div class="row" id="tpslRow">
+        <label>익절(%)<input id="tp" type="number" step="0.5" value="3"></label>
+        <label>손절(%)<input id="sl" type="number" step="0.5" value="2"></label>
+      </div>
+      <div class="row">
+        <label>왕복 비용(%)<input id="cost" type="number" step="0.05" value="0.25"></label>
+        <label>일 최대 종목수<input id="maxPos" type="number" min="1" value="3"></label>
+      </div>
+    </fieldset>
+    <div class="row">
+      <button id="btnCmp" class="primary run">비교 실행</button>
+      <button id="btnStop" class="stop" disabled>중지</button>
+    </div>
+    <p class="note">같은 종목·같은 파라미터로 <b>KRX 일봉</b>(15:30 종가 → 다음날 09:00 시가)과 <b>NXT 일봉</b>(20:00 종가 → 다음날 08:00 시가)을 각각 백테스트합니다. 기간은 NXT 데이터가 충분히 쌓인 시점부터로 맞춥니다. 두 시장은 서로 대체 거래가 아니라 별개 체결 가정이므로, 차이는 "어느 시장의 종가·시가에서 거래했는가"의 영향입니다.</p>
+  </aside>
+
+  <section>
+    <div id="status" class="status"></div>
+    <div id="out"></div>
+  </section>
+</main>
+<script src="compare.js"></script>
+</body>
+</html>

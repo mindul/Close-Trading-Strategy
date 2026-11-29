@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>넥스트레이드 종가 매매 연구실</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-market="NXT">
+<header>
+  <h1>종가 매매 연구실</h1>
+  <nav><a href="/">KRX 종가(15:30)</a><a class="on" href="/nxt.html">넥스트레이드(20:00)</a><a href="/compare.html">KRX vs NXT 비교</a></nav>
+  <span id="clock" class="clock"></span>
+  <span id="mode" class="badge"></span>
+  <span class="badge muted">조회 전용 · 주문 기능 없음</span>
+</header>
+
+<main>
+  <aside>
+    <fieldset class="pool"><legend>넥스트레이드 종목 선택</legend>
+      <input id="nxtFilter" placeholder="종목명·코드 검색">
+      <div class="mini">
+        <button id="nxtAll" type="button">보이는 것 전체선택</button>
+        <button id="nxtNone" type="button">전체해제</button>
+        <button id="nxtRefresh" type="button" title="순위 API로 풀 재구성">풀 갱신</button>
+      </div>
+      <div id="nxtList" class="chips"></div>
+      <p id="nxtCount"></p>
+      <div class="row">
+        <input id="nxtAdd" placeholder="코드로 추가 (예: 277810)" inputmode="numeric">
+        <button id="nxtAddBtn" type="button" style="flex:0 0 auto">추가</button>
+      </div>
+      <p id="nxtAddMsg"></p>
+    </fieldset>
+
+    <label>전략
+      <select id="strategy"></select>
+    </label>
+    <p id="desc" class="desc"></p>
+    <fieldset><legend>전략 파라미터</legend><div id="params"></div></fieldset>
+    <fieldset><legend>백테스트 설정</legend>
+      <label>청산 방식<select id="exit"></select></label>
+      <div class="row" id="tpslRow">
+        <label>익절(%)<input id="tp" type="number" step="0.5" value="3"></label>
+        <label>손절(%)<input id="sl" type="number" step="0.5" value="2"></label>
+      </div>
+      <div class="row">
+        <label>왕복 비용(%)<input id="cost" type="number" step="0.05" value="0.25"></label>
+        <label>일 최대 종목수<input id="maxPos" type="number" min="1" value="3"></label>
+      </div>
+    </fieldset>
+    <div class="row">
+      <button id="btnRec" class="primary run">후보 추천</button>
+      <button id="btnBt" class="run">백테스트</button>
+      <button id="btnStop" class="stop" disabled>중지</button>
+    </div>
+    <p class="note">NXT 일봉은 시가=<b>08:00 프리마켓</b>, 종가=<b>20:00 애프터마켓 마감</b> 기준입니다. 즉 "20:00 종가 매수 → 다음날 시가 청산"은 다음날 프리마켓 08:00 체결가를 가정합니다. 거래대금이 KRX보다 작아 호가 공백·슬리피지가 클 수 있으니 왕복 비용을 넉넉히 두세요.</p>
+    <p class="note">넥스트레이드는 2025-03 출범이라 백테스트 구간이 최대 약 1년 반입니다. 거래대상 종목은 분기마다 바뀌므로 풀은 참고용이며, 선택은 이 브라우저에 저장됩니다. 선택한 종목이 많으면 첫 조회에 시간이 걸립니다.</p>
+  </aside>
+
+  <section>
+    <div id="status" class="status"></div>
+    <div id="out"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
