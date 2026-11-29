@@ -1,5 +1,7 @@
 # 종가 매매 연구실 (Close Trading Strategy Lab)
 
+<img width="1707" height="846" alt="image" src="https://github.com/user-attachments/assets/212b46a0-767a-459c-8bea-83f2b06d36ca" />
+
 한국투자증권(KIS) OpenAPI의 일봉 데이터로 **종가 매매(종가베팅) 전략**의 후보 종목을 추천하고 백테스트하는 로컬 웹 앱입니다. 정규장(KRX)과 넥스트레이드(NXT)를 각각 분석하고 서로 비교할 수 있습니다.
 
 > **시세 조회 전용입니다.** 주문 API는 구현되어 있지 않으며, 이 앱은 어떤 주문도 내지 않습니다.
