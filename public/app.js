@@ -57,16 +57,18 @@ function srcLine(j) {
 }
 
 async function recommend() {
-  const j = await call('/api/recommend', { strategy: $('strategy').value, params: getParams(), ...scope() });
+  const j = await call('/api/recommend', { strategy: $('strategy').value, params: getParams(), ...scope(), flow: $('flow').checked, flowFilter: $('flowFilter').value });
   if (!j) return;
-  status(`${srcLine(j)} · 기준일 ${j.asOf ? date(j.asOf) : '-'} (마감 전이면 잠정 종가 기준)`);
+  status(`${srcLine(j)}${j.flowExcluded ? ` · 수급 조건으로 ${j.flowExcluded}종목 제외` : ''} · 기준일 ${j.asOf ? date(j.asOf) : '-'} (마감 전이면 잠정 종가 기준)`);
   if (!j.picks.length) { $('out').innerHTML = '<p>오늘 조건을 만족하는 종목이 없습니다. 조건을 완화해 보세요.</p>'; return; }
   const infoKeys = Object.keys(j.picks[0].info);
+  const flow = j.picks.some((p) => p.flow !== undefined);
   $('out').innerHTML = `<h3>후보 ${j.picks.length}종목 (점수순)</h3><div class="tablewrap"><table>
-    <tr><th>종목</th><th>코드</th><th>현재가</th><th>등락률</th><th>거래대금(억)</th>${infoKeys.map((k) => `<th>${k}</th>`).join('')}</tr>
+    <tr><th>종목</th><th>코드</th><th>현재가</th><th>등락률</th><th>거래대금(억)</th>${infoKeys.map((k) => `<th>${k}</th>`).join('')}${flow ? '<th>외국인(억)</th><th>기관(억)</th><th>개인(억)</th>' : ''}</tr>
     ${j.picks.map((p) => `<tr><td>${naver(p.code, p.name)}</td><td>${p.code}</td><td>${f(p.close, 0)}</td>
       <td class="${cls(p.gain)}">${f(p.gain)}%</td><td>${f(p.value, 0)}</td>
-      ${infoKeys.map((k) => `<td>${f(p.info[k])}</td>`).join('')}</tr>`).join('')}
+      ${infoKeys.map((k) => `<td>${typeof p.info[k] === 'string' ? esc(p.info[k]) : f(p.info[k])}</td>`).join('')}
+      ${flow ? ['frgn', 'orgn', 'prsn'].map((k) => (p.flow ? `<td class="${cls(p.flow[k])}">${f(p.flow[k], 1)}</td>` : '<td>-</td>')).join('') : ''}</tr>`).join('')}
   </table></div>`;
 }
 

@@ -162,7 +162,26 @@ async function handleApi(url, body, signal) {
     const params = { ...defaultParams(body.strategy), ...body.params };
     if (url === '/api/recommend') {
       const asOf = out.map((u) => u.candles.at(-1)?.d).sort().at(-1);
-      return { source, errors, universeSize: out.length, asOf, picks: recommend(body.strategy, params, out) };
+      let picks = recommend(body.strategy, params, out);
+      let flowExcluded = 0;
+      if (body.flow) {
+        // 수급(투자자별 순매수, 억원): 후보 상위 20종목만 조회. 최근 약 30거래일만 제공되므로 추천 전용
+        for (const p of picks.slice(0, 20)) {
+          if (signal?.aborted) throw new Error('중지됨');
+          try {
+            const r = (await kis.investor(p.code)).find((x) => x.d === p.date);
+            p.flow = r ? { frgn: r.frgn, orgn: r.orgn, prsn: r.prsn } : null;
+          } catch { p.flow = null; }
+        }
+        picks = picks.slice(0, 20);
+        const mode = body.flowFilter || 'none';
+        if (mode !== 'none') {
+          const before = picks.length;
+          picks = picks.filter((p) => p.flow && (mode === 'both' ? p.flow.frgn > 0 && p.flow.orgn > 0 : p.flow.frgn > 0 || p.flow.orgn > 0));
+          flowExcluded = before - picks.length;
+        }
+      }
+      return { source, errors, universeSize: out.length, asOf, picks, flowExcluded };
     }
     return { source, errors, universeSize: out.length, ...backtest(body.strategy, params, out, body.opt || {}) };
   }

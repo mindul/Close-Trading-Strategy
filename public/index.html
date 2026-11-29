@@ -16,6 +16,11 @@
 
 <main>
   <aside>
+    <div class="row">
+      <button id="btnRec" class="primary run">후보 추천</button>
+      <button id="btnBt" class="run">백테스트</button>
+      <button id="btnStop" class="stop" disabled>중지</button>
+    </div>
     <label>전략
       <select id="strategy"></select>
     </label>
@@ -24,6 +29,15 @@
     <label>추가 종목코드 <small>(쉼표 구분, 6자리)</small>
       <input id="extra" placeholder="예: 005930, 000660">
     </label>
+    <fieldset><legend>수급 확인 (후보 추천 전용)</legend>
+      <label class="chk"><input id="flow" type="checkbox"> 기관·외국인 순매수 조회</label>
+      <label>필터<select id="flowFilter">
+        <option value="none">표시만 (필터 없음)</option>
+        <option value="any">기관 또는 외국인 순매수</option>
+        <option value="both">기관·외국인 모두 순매수</option>
+      </select></label>
+      <p class="desc">투자자별 매매동향은 최근 약 30거래일만 제공되어 백테스트에는 반영되지 않습니다. 장중에는 잠정치일 수 있습니다.</p>
+    </fieldset>
     <fieldset><legend>백테스트 설정</legend>
       <label>청산 방식<select id="exit"></select></label>
       <div class="row" id="tpslRow">
@@ -35,11 +49,6 @@
         <label>일 최대 종목수<input id="maxPos" type="number" min="1" value="3"></label>
       </div>
     </fieldset>
-    <div class="row">
-      <button id="btnRec" class="primary run">후보 추천</button>
-      <button id="btnBt" class="run">백테스트</button>
-      <button id="btnStop" class="stop" disabled>중지</button>
-    </div>
     <p class="note">⚠ 유니버스가 <b>오늘 기준</b> 거래대금 상위 종목이라 과거 구간에는 생존편향·선견편향이 있습니다. 결과는 참고용이며 수익을 보장하지 않습니다.</p>
   </aside>
 

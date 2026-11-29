@@ -16,6 +16,10 @@
 
 <main>
   <aside>
+    <div class="row">
+      <button id="btnCmp" class="primary run">비교 실행</button>
+      <button id="btnStop" class="stop" disabled>중지</button>
+    </div>
     <p class="desc">비교 대상 종목은 <a href="/nxt.html">넥스트레이드 페이지</a>에서 고른 선택을 그대로 씁니다.</p>
     <p id="selInfo" class="desc"></p>
     <label>전략
@@ -34,10 +38,6 @@
         <label>일 최대 종목수<input id="maxPos" type="number" min="1" value="3"></label>
       </div>
     </fieldset>
-    <div class="row">
-      <button id="btnCmp" class="primary run">비교 실행</button>
-      <button id="btnStop" class="stop" disabled>중지</button>
-    </div>
     <p class="note">같은 종목·같은 파라미터로 <b>KRX 일봉</b>(15:30 종가 → 다음날 09:00 시가)과 <b>NXT 일봉</b>(20:00 종가 → 다음날 08:00 시가)을 각각 백테스트합니다. 기간은 NXT 데이터가 충분히 쌓인 시점부터로 맞춥니다. 두 시장은 서로 대체 거래가 아니라 별개 체결 가정이므로, 차이는 "어느 시장의 종가·시가에서 거래했는가"의 영향입니다.</p>
   </aside>
 
